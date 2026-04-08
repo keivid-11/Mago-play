@@ -274,7 +274,7 @@ class Game:
                 self.player.combat_mode = (
                     COMBAT_MANUAL if self.player.combat_mode == COMBAT_AUTO
                     else COMBAT_AUTO)
-        elif key == pygame.K_e:
+            elif key == pygame.K_e:
                 self.interact_pressed = True
 
         elif self.state == STATE_PAUSED:
@@ -468,7 +468,7 @@ class Game:
         for npc in self.npcs:
             if abs(self.player.x - npc["x"]) < 40 and abs(self.player.y - npc["y"]) < 40:
                 if self.interact_pressed:
-                   self.dialogo_atual = npc["fala"]
+                    self.dialogo_atual = npc["fala"]
 
         # Game time
         self.game_time += 1
