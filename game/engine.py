@@ -65,6 +65,9 @@ class Game:
         # Upgrade selection
         self.upgrade_options = []
         self.upgrade_selection = 0
+        self.interact_pressed = False
+        self.npcs = []
+        self.dialogo_atual = None
 
         # Combat mode setting
         self.combat_mode = COMBAT_AUTO
@@ -189,6 +192,16 @@ class Game:
         self.phase_message_timer = 0
         self.phase_message_text = ""
         self.phase_message_subtext = ""
+        
+        npc_x = self.player.x + 50
+        npc_y = self.player.y
+
+        self.npcs = [{
+              "x": npc_x,
+              "y": npc_y,
+                "fala": "Ei! Tome cuidado lá fora!"
+        }]
+
         self.state = STATE_PLAYING
 
     def run(self):
@@ -261,6 +274,8 @@ class Game:
                 self.player.combat_mode = (
                     COMBAT_MANUAL if self.player.combat_mode == COMBAT_AUTO
                     else COMBAT_AUTO)
+        elif key == pygame.K_e:
+                self.interact_pressed = True
 
         elif self.state == STATE_PAUSED:
             if key == pygame.K_ESCAPE:
@@ -449,8 +464,15 @@ class Game:
         if self.phase_message_timer > 0:
             self.phase_message_timer -= 1
 
+        # Interação com NPC
+        for npc in self.npcs:
+            if abs(self.player.x - npc["x"]) < 40 and abs(self.player.y - npc["y"]) < 40:
+                if self.interact_pressed:
+                   self.dialogo_atual = npc["fala"]
+
         # Game time
         self.game_time += 1
+        self.interact_pressed = False
 
     def _trigger_level_up(self):
         """Show upgrade selection."""
@@ -484,11 +506,21 @@ class Game:
                 self.screen, self.tilemap, self.player,
                 self.enemies, self.bullets, self.loot_drops,
                 self.effects, shake)
+                                
+            # Draw NPC
+            for npc in self.npcs:
+                pygame.draw.rect(self.screen, (0, 255, 0), (npc["x"], npc["y"], 20, 20))
 
             # Draw HUD
             enemy_count = len([e for e in self.enemies if e.alive])
             self.ui.draw_hud(self.screen, self.player,
                              self.game_time, enemy_count, self.phase)
+                                
+            # Show NPC dialogue
+            if self.dialogo_atual:
+                font = pygame.font.SysFont(None, 30)
+                texto = font.render(self.dialogo_atual, True, (255, 255, 255))
+                self.screen.blit(texto, (50, self.screen_h - 50))
 
             # Phase 2 message (pause state)
             if self.state == STATE_PHASE2 and self.phase_message_text:
